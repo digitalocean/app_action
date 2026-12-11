@@ -139,6 +139,38 @@ func TestCreateSpecFromExistingApp(t *testing.T) {
 			}},
 		},
 	}, {
+		name: "existing app with filtered VPC spec",
+		appService: func() *mockedAppsService {
+			as := &mockedAppsService{}
+			as.On("List", mock.Anything, mock.Anything).Return([]*godo.App{{
+				VPC: &godo.AppVPC{ID: "vpc-id"},
+				Spec: &godo.AppSpec{
+					Name: "foo",
+				},
+			}}, &godo.Response{}, nil)
+			return as
+		}(),
+		expected: &godo.AppSpec{
+			Name: "foo",
+			Vpc:  &godo.AppVpcSpec{ID: "vpc-id"},
+		},
+	}, {
+		name: "existing app with visible VPC spec",
+		appService: func() *mockedAppsService {
+			as := &mockedAppsService{}
+			as.On("List", mock.Anything, mock.Anything).Return([]*godo.App{{
+				Spec: &godo.AppSpec{
+					Name: "foo",
+					Vpc:  &godo.AppVpcSpec{ID: "vpc-id"},
+				},
+			}}, &godo.Response{}, nil)
+			return as
+		}(),
+		expected: &godo.AppSpec{
+			Name: "foo",
+			Vpc:  &godo.AppVpcSpec{ID: "vpc-id"},
+		},
+	}, {
 		name: "no app",
 		appService: func() *mockedAppsService {
 			as := &mockedAppsService{}

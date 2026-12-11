@@ -92,6 +92,10 @@ func (d *deployer) createSpec(ctx context.Context) (*godo.AppSpec, error) {
 			return nil, fmt.Errorf("app %q does not exist", d.inputs.appName)
 		}
 		spec = app.Spec
+		// App Platform omits spec.vpc for callers without vpc:read but retains the top-level VPC ID.
+		if spec.Vpc == nil && app.VPC.GetID() != "" {
+			spec.Vpc = &godo.AppVpcSpec{ID: app.VPC.ID}
+		}
 	} else {
 		appSpec, err := os.ReadFile(d.inputs.appSpecLocation)
 		if err != nil {
